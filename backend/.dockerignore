@@ -10,3 +10,6 @@ logs/*.log
 .DS_Store
 screenshots
 postman
+
+uploads/*
+!uploads/.gitkeep

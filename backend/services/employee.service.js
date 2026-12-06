@@ -17,6 +17,7 @@
 const Employee = require('../models/Employee')
 const AppError = require('../utils/AppError')
 const logger = require('../utils/logger')
+const { removeUpload } = require('../utils/uploads')
 
 // Single place that decides between 404 (no such employee) and 403 (not yours)
 const findOwnedEmployee = async (eid, userId) => {
@@ -40,19 +41,25 @@ const create = (data, userId) => Employee.create({ ...data, user: userId })
 const getOne = (eid, userId) => findOwnedEmployee(eid, userId)
 
 const update = async (eid, data, userId) => {
-	await findOwnedEmployee(eid, userId)
+	const existing = await findOwnedEmployee(eid, userId)
+	const oldPicture = existing.profile_picture
 
 	// The owner is part of the filter as well (defence in depth)
-	return Employee.findOneAndUpdate(
+	const updated = await Employee.findOneAndUpdate(
 		{ _id: eid, user: userId },
 		data,
 		{ new: true, runValidators: true }
 	)
+
+	// Only after the database update succeeded: delete the replaced picture
+	if (data.profile_picture && oldPicture) await removeUpload(oldPicture)
+	return updated
 }
 
 const remove = async (eid, userId) => {
-	await findOwnedEmployee(eid, userId)
+	const employee = await findOwnedEmployee(eid, userId)
 	await Employee.deleteOne({ _id: eid, user: userId })
+	await removeUpload(employee.profile_picture)
 }
 
 module.exports = { list, create, getOne, update, remove }

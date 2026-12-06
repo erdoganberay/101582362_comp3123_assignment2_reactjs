@@ -4,7 +4,7 @@
 
 FROM node:22-slim AS base
 WORKDIR /app
-RUN chown node:node /app
+RUN mkdir -p uploads logs && chown node:node /app uploads logs
 USER node
 COPY --chown=node:node package*.json ./
 

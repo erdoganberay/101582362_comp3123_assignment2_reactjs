@@ -8,10 +8,13 @@
  * Known errors are translated:
  *   AppError            - its own statusCode
  *   malformed JSON      - 400
+ *   MulterError         - 400 (file too large, wrong field name)
  *   Mongoose CastError  - 400 (invalid ObjectId)
  *   ValidationError     - 400
  *   duplicate key 11000 - 409
  *   anything else       - 500 (details logged, never sent to the client)
+ *
+ * If the request uploaded a file and then failed, the file is deleted.
  *
  * Usage (app.js), after all routes:
  *   app.use(notFound)
@@ -19,12 +22,15 @@
  */
 const AppError = require('../utils/AppError')
 const logger = require('../utils/logger')
+const { removeUpload } = require('../utils/uploads')
 
 const notFound = (req, res, next) => {
 	next(new AppError(`Route ${req.method} ${req.originalUrl} not found`, 404))
 }
 
 const errorHandler = (err, req, res, next) => {
+	if (req.file) removeUpload(req.file.filename)
+
 	let statusCode = err.statusCode || 500
 	let message = err.message
 	let details = err.details
@@ -32,6 +38,13 @@ const errorHandler = (err, req, res, next) => {
 	if (err.type === 'entity.parse.failed') {
 		statusCode = 400
 		message = 'Malformed JSON body'
+	} else if (err.name === 'MulterError') {
+		statusCode = 400
+		message = 'Invalid file upload'
+		const text = err.code === 'LIMIT_FILE_SIZE' ? 'Image must be 2 MB or smaller'
+			: err.code === 'LIMIT_UNEXPECTED_FILE' ? 'Send the image in the "profile_picture" field'
+			: err.message
+		details = [{ field: 'profile_picture', message: text }]
 	} else if (err.name === 'CastError') {
 		statusCode = 400
 		message = `Invalid ${err.path}`
@@ -46,7 +59,6 @@ const errorHandler = (err, req, res, next) => {
 	}
 
 	if (statusCode >= 500) {
-		// Full details go to the log only; the client gets a generic message
 		logger.error(err)
 		message = 'Internal server error'
 		details = undefined

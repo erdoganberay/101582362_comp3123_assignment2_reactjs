@@ -27,3 +27,6 @@ dist/
 coverage/
 
 photo.png
+backend/uploads/*
+*.jpg
+*.png
