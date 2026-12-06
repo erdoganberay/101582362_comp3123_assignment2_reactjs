@@ -62,4 +62,15 @@ const remove = async (eid, userId) => {
 	await removeUpload(employee.profile_picture)
 }
 
-module.exports = { list, create, getOne, update, remove }
+// Escape regex special characters so user input is matched literally
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const search = (filters, userId) => {
+	const query = { user: userId }
+	for (const field of ['department', 'position']) {
+		if (filters[field]) query[field] = new RegExp(escapeRegex(filters[field]), 'i')
+	}
+	return Employee.find(query).sort({ created_at: -1 })
+}
+
+module.exports = { list, create, getOne, update, remove, search }

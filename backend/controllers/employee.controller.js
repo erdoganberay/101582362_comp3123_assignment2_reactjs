@@ -48,4 +48,14 @@ const remove = async (req, res) => {
 	res.status(204).send()
 }
 
-module.exports = { list, create, getOne, update, remove }
+const search = async (req, res) => {
+	const filters = matchedData(req, { locations: ['query'] })
+	if (Object.keys(filters).length === 0) {
+		throw new AppError('Provide department or position to search', 400)
+	}
+
+	const employees = await employeeService.search(filters, req.user.id)
+	res.status(200).json({ status: 'success', results: employees.length, data: { employees } })
+}
+
+module.exports = { list, create, getOne, update, remove, search }

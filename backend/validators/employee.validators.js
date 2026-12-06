@@ -58,4 +58,12 @@ const updateRules = employeeFieldRules(true)
 const eidParam = [param('eid').isMongoId().withMessage('Invalid employee ID')]
 const eidQuery = [query('eid').isMongoId().withMessage('Invalid employee ID')]
 
-module.exports = { createRules, updateRules, eidParam, eidQuery }
+const searchRules = ['department', 'position'].map((name) =>
+	query(name)
+		.optional()
+		.trim()
+		.notEmpty().withMessage(`${name} cannot be empty`)
+		.isLength({ max: 100 }).withMessage(`${name} must be at most 100 characters`)
+)
+
+module.exports = { createRules, updateRules, eidParam, eidQuery, searchRules}
