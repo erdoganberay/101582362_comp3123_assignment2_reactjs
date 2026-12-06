@@ -44,6 +44,11 @@ const employeeSchema = new mongoose.Schema(
 			trim: true,
 			maxlength: 100,
 		},
+        profile_picture: {
+            type: String,
+            trim: true,
+            default: null,
+        },
 		user: {
 			type: mongoose.Schema.Types.ObjectId,
 			ref: 'User',
