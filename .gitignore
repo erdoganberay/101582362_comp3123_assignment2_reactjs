@@ -25,3 +25,5 @@ Thumbs.db
 # Build / test output
 dist/
 coverage/
+
+photo.png

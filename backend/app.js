@@ -1,5 +1,6 @@
 // Builds the Express app: middleware first, then routes.
 const helmet = require('helmet')
+const { UPLOAD_DIR } = require('./utils/uploads')
 const cors = require('cors')
 const env = require('./config/env')
 const express = require('express')
@@ -31,6 +32,8 @@ app.use(morgan(':method :url :status :response-time ms', {
 app.use('/health', healthRoutes)
 app.use('/api/v1/user', userRoutes)
 app.use('/api/v1/emp', employeeRoutes)
+
+app.use('/uploads', express.static(UPLOAD_DIR, { index: false }))
 
 app.use(notFound)
 app.use(errorHandler)

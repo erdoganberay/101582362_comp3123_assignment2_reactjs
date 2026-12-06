@@ -11,11 +11,15 @@ const list = async (req, res) => {
 }
 
 const create = async (req, res) => {
-	const employee = await employeeService.create(matchedData(req), req.user.id)
+	const data = matchedData(req)
+	if (req.file) data.profile_picture = req.file.filename
+
+	const employee = await employeeService.create(data, req.user.id)
 
 	logger.info('Employee created', { userId: req.user.id, eid: employee.id })
 	res.status(201).json({ status: 'success', data: { employee } })
 }
+
 
 const getOne = async (req, res) => {
 	const { eid } = matchedData(req)
@@ -25,7 +29,8 @@ const getOne = async (req, res) => {
 
 const update = async (req, res) => {
 	const { eid, ...data } = matchedData(req)
-	if (Object.keys(data).length === 0) {
+    if (req.file) data.profile_picture = req.file.filename
+    if (Object.keys(data).length === 0) {
 		throw new AppError('Provide at least one field to update', 400)
 	}
 
