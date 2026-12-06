@@ -47,6 +47,7 @@ const env = {
 	mongoUri: process.env.MONGODB_URI,
 	jwtSecret: process.env.JWT_SECRET,
 	jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1h',
+    frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
 };
 
 if (env.nodeEnv === 'production') {

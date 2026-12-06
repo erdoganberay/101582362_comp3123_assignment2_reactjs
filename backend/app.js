@@ -1,5 +1,7 @@
 // Builds the Express app: middleware first, then routes.
 const helmet = require('helmet')
+const cors = require('cors')
+const env = require('./config/env')
 const express = require('express')
 const morgan = require('morgan')
 const { apiLimiter } = require('./middleware/rateLimiter')
@@ -11,8 +13,15 @@ const { notFound, errorHandler } = require('./middleware/errorHandler')
 
 const app = express()
 
-app.use(helmet())
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })) 
+app.use(cors({
+	origin: env.frontendUrl,    
+	methods: ['GET', 'POST', 'PUT', 'DELETE'],
+	allowedHeaders: ['Content-Type', 'Authorization'],
+}))
+app.use('/api', apiLimiter)                         
 app.use(express.json({ limit: '10kb' }))
+
 app.use(morgan(':method :url :status :response-time ms', {
 	stream: { write: (line) => logger.info(line.trim()) },
 }))
