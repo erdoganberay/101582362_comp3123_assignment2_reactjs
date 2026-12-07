@@ -156,24 +156,4 @@ Frontend variables are visible in the browser, so no secrets are stored there. T
 
 ---
 
-## Screenshots
 
-| | |
-|---|---|
-| Login | ![Login](screenshots/login.png) |
-| Signup with validation errors | ![Signup](screenshots/signup-errors.png) |
-| Employee list | ![List](screenshots/employee-list.png) |
-| Search results | ![Search](screenshots/search.png) |
-| Add employee with picture preview | ![Add](screenshots/add-employee.png) |
-| Employee details | ![Details](screenshots/details.png) |
-| Edit employee | ![Edit](screenshots/edit-employee.png) |
-| Delete confirmation | ![Delete](screenshots/delete-confirm.png) |
-| Rate limit message (429) | ![Rate limit](screenshots/rate-limit.png) |
-| Postman test results | ![Postman](screenshots/postman.png) |
-| Docker Compose running | ![Docker](screenshots/docker.png) |
-
----
-
-## AI usage
-
-Generative AI (Claude) was used for guidance and parts of the implementation, as permitted for this assignment. The AI Usage Declaration form was submitted on D2L.
