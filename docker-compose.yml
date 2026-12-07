@@ -5,9 +5,25 @@
 # Reset (deletes all data): docker compose down -v
 #
 # Run from the repository root. The backend reads its secrets from backend/.env
-# (copy backend/.env.example first). The frontend service is added in a later step.
+# (copy backend/.env.example first).
+#
+# Frontend: http://localhost:5173   Backend: http://localhost:3000
 
 services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The browser runs on your machine, outside the Docker network,
+        # so it calls the API on localhost, not on the service name "backend"
+        VITE_API_URL: http://localhost:3000
+    container_name: comp3123-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - backend
+
   backend:
     build:
       context: ./backend
@@ -19,6 +35,8 @@ services:
       # Inside Docker, "mongo" (the service name) is the database host, not 127.0.0.1.
       # This overrides any MONGODB_URI in backend/.env.
       MONGODB_URI: mongodb://mongo:27017/comp3123_assignment2
+      # The only origin CORS allows: the React app
+      FRONTEND_URL: http://localhost:5173
     ports:
       # Localhost only; the browser reaches the API at http://localhost:3000
       - "127.0.0.1:3000:3000"

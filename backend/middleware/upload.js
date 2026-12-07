@@ -20,5 +20,5 @@ const fileFilter = (req, file, cb) => {
 module.exports = multer({
 	storage,
 	fileFilter,
-	limits: { fileSize: 2 * 1024 * 1024, files: 1 },
+	limits: { fileSize: 5 * 1024 * 1024, files: 1 },
 }).single('profile_picture')

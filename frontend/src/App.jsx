@@ -1,21 +1,39 @@
-import { useEffect, useState } from 'react'
-import api, { getErrorMessage } from './api/client'
+
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Navbar from './components/Navbar'
+import ProtectedRoute from './components/ProtectedRoute'
+import PublicOnlyRoute from './components/PublicOnlyRoute'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+import EmployeeList from './pages/EmployeeList'
+import EmployeeDetails from './pages/EmployeeDetails'
+import AddEmployee from './pages/AddEmployee'
+import EditEmployee from './pages/EditEmployee'
+import NotFound from './pages/NotFound'
 
 export default function App() {
-  const [health, setHealth] = useState(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    api.get('/health')
-      .then((res) => setHealth(res.data))
-      .catch((err) => setError(getErrorMessage(err)))
-  }, [])
-
   return (
-    <div className="container py-5">
-      <h1 className="h3">Frontend → Backend check</h1>
-      {error && <div className="alert alert-danger">{error}</div>}
-      {health && <pre className="bg-light p-3">{JSON.stringify(health, null, 2)}</pre>}
-    </div>
+    <>
+      <Navbar />
+      <main className="container py-4">
+        <Routes>
+          <Route path="/" element={<Navigate to="/employees" replace />} />
+
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+          </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/employees" element={<EmployeeList />} />
+            <Route path="/employees/add" element={<AddEmployee />} />
+            <Route path="/employees/:id" element={<EmployeeDetails />} />
+            <Route path="/employees/:id/edit" element={<EditEmployee />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+    </>
   )
 }

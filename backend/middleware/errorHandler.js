@@ -41,7 +41,7 @@ const errorHandler = (err, req, res, next) => {
 	} else if (err.name === 'MulterError') {
 		statusCode = 400
 		message = 'Invalid file upload'
-		const text = err.code === 'LIMIT_FILE_SIZE' ? 'Image must be 2 MB or smaller'
+		const text = err.code === 'LIMIT_FILE_SIZE' ? 'Image must be 5 MB or smaller'
 			: err.code === 'LIMIT_UNEXPECTED_FILE' ? 'Send the image in the "profile_picture" field'
 			: err.message
 		details = [{ field: 'profile_picture', message: text }]
