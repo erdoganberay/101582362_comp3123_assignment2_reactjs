@@ -26,7 +26,9 @@ Thumbs.db
 dist/
 coverage/
 
-photo.png
+# Uploaded profile pictures (keep the folder)
 backend/uploads/*
-*.jpg
-*.png
+!backend/uploads/.gitkeep
+
+# Large test file for the Postman upload test (generated, see README)
+backend/postman/files/too-large.jpg
